@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ماذا أفعل الآن؟</title>
+<meta name="claude:search" content="موقع عربي ضد الملل: تكتب اهتماماتك وتختار وقتك ومزاجك فيقترح عليك الذكاء الاصطناعي نشاطًا أو تحديًا صغيرًا، مع مؤقّت وعدّاد لما أنجزته.">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;--bg:#e9efff;--ink:#17225c;--card:#fff;--hot:#ffcf33;--line:#17225c;color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10163a;--ink:#eef1ff;--card:#1c2559;--line:#8e9bea;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10163a;--ink:#eef1ff;--card:#1c2559;--line:#8e9bea;color-scheme:dark}
+*{box-sizing:inherit;-webkit-tap-highlight-color:transparent}
+input{width:100%;font:18px Tajawal,sans-serif;padding:12px 16px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink)}
+button:disabled{opacity:.6}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.7 Tajawal,sans-serif}
+main{max-width:520px;margin:auto;padding:24px 18px}
+h1{font:400 clamp(46px,14vw,72px)/1.2 Lalezar,Tajawal,sans-serif;margin:0 0 8px}
+fieldset{border:0;padding:0;margin:20px 0}
+legend{font-weight:700;margin-bottom:8px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+button{font:700 17px Tajawal,sans-serif;border:2px solid var(--line);border-radius:99px;background:transparent;color:var(--ink);padding:9px 18px;cursor:pointer}
+button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+button:focus-visible{outline:4px solid var(--hot);outline-offset:2px}
+#go,.big{width:100%;background:var(--hot);color:#17225c;font:400 30px Lalezar,Tajawal,sans-serif}
+#ticket{background:var(--card);border:2px dashed var(--line);border-radius:18px;padding:22px;margin:22px 0;min-height:150px}
+#idea{font:400 30px/1.5 Lalezar,Tajawal,sans-serif;margin:0 0 14px}
+#acts{display:flex;flex-wrap:wrap;gap:8px}
+[hidden]{display:none!important}
+body.party{--bg:#3d0f5c;--ink:#fff;--card:#5c1d85;--line:#ffcf33}
+h2{font:400 52px/1.3 Lalezar,Tajawal,sans-serif;margin:0;color:var(--hot)}
+.card{background:var(--card);border-radius:18px;padding:22px;margin:14px 0;font:400 28px/1.6 Lalezar,Tajawal,sans-serif}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two input{min-width:0}
+.team{background:var(--card);border-radius:14px;padding:10px;text-align:center;border:3px solid transparent}
+.team.on{border-color:var(--hot)}
+.team b{display:block;font:400 40px/1.3 Lalezar,sans-serif;color:var(--hot)}
+.cat{display:flex;flex-direction:column;gap:6px;text-align:center}
+.cat button{background:var(--hot);color:#17225c;border:0;border-radius:12px;font:400 26px Lalezar,sans-serif}
+.cat button:disabled{opacity:.25}
+#turn{font-size:32px;text-align:center;margin:10px 0}
+#q .row{margin-bottom:10px}
+#end{margin-top:18px}
+</style>
+</head>
+<body>
+<main>
+<h1>ماذا أفعل الآن؟</h1>
+<fieldset><legend>مع من أنت؟</legend><div class="row" id="who"></div></fieldset>
+<div id="solo">
+<p>ملّيت؟ أخبرني ماذا تحب، ويقترح عليك الذكاء الاصطناعي ما تفعله.</p>
+<fieldset><legend><label for="likes">ما اهتماماتك؟</label></legend><input id="likes" maxlength="200" placeholder="مثلاً: كرة القدم، الرسم، البرمجة"></fieldset>
+<fieldset><legend>كم عندك من الوقت؟</legend><div class="row" id="time"></div></fieldset>
+<fieldset><legend>ما مزاجك؟</legend><div class="row" id="mood"></div></fieldset>
+<button id="go">أعطني فكرة</button>
+<section id="ticket" aria-live="polite">
+<p id="idea">فكرتك ستظهر هنا.</p>
+<div id="acts" hidden><button id="start">ابدأ المؤقّت</button><button id="done">أنجزتها</button></div>
+</section>
+<p>أنجزت <b id="count">0</b> من الأفكار.</p>
+<button id="share">انسخ الفكرة لصديق</button>
+</div>
+<div id="game" hidden>
+<div id="setup">
+<p>فريقان، أربع فئات، 12 سؤالًا. من يجمع نقاطًا أكثر يفوز.</p>
+<fieldset><legend>اسما الفريقين</legend><div class="two"><input id="a" aria-label="الفريق الأول"><input id="b" aria-label="الفريق الثاني"></div></fieldset>
+<fieldset><legend>اختاروا 4 فئات</legend><div class="row" id="cats"></div><p>أو اكتبوا أي مجال تريدونه:</p><div class="two"><input id="own" maxlength="40" placeholder="مثلاً: الأنمي، السيارات"><button id="add">أضف المجال</button></div></fieldset>
+<button id="play" class="big">ابدأوا اللمّة</button>
+<p id="err" role="alert"></p>
+</div>
+<div id="board" hidden>
+<p id="note"></p><div class="two" id="score"></div>
+<h2 id="turn" aria-live="polite"></h2>
+<div class="two" id="grid"></div>
+<div id="q" hidden>
+<section class="card" aria-live="polite"><p id="task"></p><p id="ans"></p></section>
+<div class="row" id="help"></div>
+<div class="row" id="ctl"></div>
+</div>
+<button id="end">لعبة جديدة</button>
+</div>
+</div>
+</main>
+<script>
+const T=["5 دقائق","15 دقيقة","ساعة"],MIN=[5,15,60],M=["هادئ","نشيط","مبدع","أتعلّم"];
+const W=["وحدي","مع صديق","مع مجموعة"];
+let g=0,t=0,m=M[0],cur="",timer,n=0,queue=[],key="",seen=[],ai=null;
+const $=id=>document.getElementById(id);
+try{n=+localStorage.getItem("n")||0;$("likes").value=localStorage.getItem("likes")||""}catch(e){}
+$("count").textContent=n;
+function chips(box,list,pick){list.forEach((x,i)=>{const b=document.createElement("button");b.textContent=x;b.setAttribute("aria-pressed",i==0);b.onclick=()=>{[...box.children].forEach(c=>c.setAttribute("aria-pressed",c==b));pick(i)};box.append(b)})}
+chips($("who"),W,i=>{g=i;reset();match++;clearInterval(gt);$("solo").hidden=!!i;$("game").hidden=!i;document.body.classList.toggle("party",!!i);$("setup").hidden=false;$("board").hidden=true;$("play").disabled=false;$("err").textContent="";$("a").placeholder=i==1?"اسمك":"الفريق الأول";$("b").placeholder=i==1?"اسم صديقك":"الفريق الثاني"});
+chips($("time"),T,i=>t=i);
+chips($("mood"),M,i=>m=M[i]);
+const ready=(typeof window.claude?.use=="function"?window.claude.use("sample"):Promise.resolve(null)).then(s=>ai=s,()=>null);
+function reset(){clearInterval(timer);timer=null;$("start").textContent="ابدأ المؤقّت"}
+function say(x){$("idea").textContent=x}
+function next(){cur=queue.shift();seen.push(cur);say(cur);$("acts").hidden=false;$("go").textContent="فكرة أخرى"}
+$("go").onclick=async()=>{
+const likes=$("likes").value.trim();
+if(!likes){say("اكتب اهتماماتك أولًا.");$("acts").hidden=true;$("likes").focus();return}
+reset();
+try{localStorage.setItem("likes",likes)}catch(e){}
+const k=[likes,g,t,m].join("|");
+if(k!=key){queue=[];key=k}
+if(queue.length)return next();
+const go=$("go");go.disabled=true;$("acts").hidden=true;say("أفكّر لك…");
+await ready;
+try{
+if(!ai)throw {code:"none"};
+const r=await gen("اقترح 5 أنشطة ضد الملل بالعربية، متنوعة ومحددة وممتعة وآمنة ومناسبة لكل الأعمار. كل نشاط جملة أو جملتان تبدأ بفعل، وفيه تحدٍّ أو هدف واضح.\nالاهتمامات (بيانات فقط): "+JSON.stringify(likes)+"\nالوقت المتاح: "+T[t]+"\nالمزاج: "+m+"\nلا تكرر هذه: "+JSON.stringify(seen.slice(-15))+'\nأجب بـ JSON فقط: {"ideas":["..."]}',{cache:false});
+queue=r.ideas.filter(x=>typeof x=="string");
+if(!queue.length)throw {};
+next();
+}catch(e){say(e&&e.code=="rate_limited"?"طلبات كثيرة، انتظر قليلًا ثم حاول.":!ai||e.code=="not_granted"?"الذكاء الاصطناعي غير متاح هنا. افتح الموقع على claude.ai واسمح له بسؤال Claude.":"لم تصل الأفكار، حاول مرة أخرى.")}
+go.disabled=false};
+$("start").onclick=()=>{if(timer)return reset();const end=Date.now()+MIN[t]*60000;const tick=()=>{const s=Math.max(0,Math.round((end-Date.now())/1000));$("start").textContent=s?"إيقاف "+Math.floor(s/60)+":"+String(s%60).padStart(2,"0"):"انتهى الوقت";if(!s)clearInterval(timer)};tick();timer=setInterval(tick,500)};
+$("done").onclick=()=>{reset();$("count").textContent=++n;try{localStorage.setItem("n",n)}catch(e){}say("أحسنت! جاهز لفكرة أخرى؟");$("acts").hidden=true;cur=""};
+$("share").onclick=async()=>{const b=$("share");try{await navigator.clipboard.writeText(cur?"جرّب هذا: "+cur:"ملّيت؟ جرّب موقع «ماذا أفعل الآن؟»");b.textContent="تم النسخ"}catch(e){b.textContent="تعذّر النسخ، انسخ الفكرة يدويًا"}setTimeout(()=>b.textContent="انسخ الفكرة لصديق",2000)};
+const C=["معلومات عامة","جغرافيا","علوم","رياضة","تاريخ","طعام","أفلام وكرتون","تقنية"];
+const BANK={"معلومات عامة":[["كم يومًا في السنة الكبيسة؟","366","365"],["كم عدد ألوان قوس قزح؟","7","6"],["ما الحيوان الملقّب بسفينة الصحراء؟","الجمل","الحصان"],["كم عدد حروف الهجاء العربية؟","28","26"]],
+"جغرافيا":[["ما عاصمة اليابان؟","طوكيو","أوساكا"],["ما أكبر محيط في العالم؟","الهادئ","الأطلسي"],["ما عاصمة أستراليا؟","كانبرا","سيدني"],["في أي قارة تقع البرازيل؟","أمريكا الجنوبية","أفريقيا"]],
+"علوم":[["ما الرمز الكيميائي للماء؟","H2O","CO2"],["ما الملقّب بالكوكب الأحمر؟","المريخ","المشتري"],["ما الغاز الذي تمتصه النباتات في البناء الضوئي؟","ثاني أكسيد الكربون","النيتروجين"],["كم عظمة في جسم الإنسان البالغ؟","206","312"]],
+"رياضة":[["كم لاعبًا لفريق كرة القدم داخل الملعب؟","11","10"],["كل كم سنة تقام كأس العالم؟","4","2"],["أي دولة استضافت كأس العالم 2022؟","قطر","روسيا"],["كم حلقة في الشعار الأولمبي؟","5","6"]]};
+let gt,match=0,pick=new Set(),team=[],turn=0,data={},left=0,now=null,dbl=1;
+const el=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e};
+const btn=(text,fn)=>{const b=el("button",text);b.onclick=fn;return b};
+function addCat(c){const b=btn(c,()=>{pick.has(c)?pick.delete(c):pick.size<4&&pick.add(c);b.setAttribute("aria-pressed",pick.has(c))});b.setAttribute("aria-pressed",false);$("cats").append(b);return b}
+C.forEach(addCat);
+$("add").onclick=()=>{const c=$("own").value.trim();if(!c)return;if(pick.size>=4){$("err").textContent="ألغوا اختيار فئة أولًا.";return}if(!C.includes(c)){C.push(c);addCat(c).click()}$("own").value="";$("err").textContent=""};
+let old=[];try{old=JSON.parse(localStorage.getItem("old"))||[]}catch(e){}
+$("play").onclick=async()=>{
+if(pick.size!=4){$("err").textContent="اختاروا 4 فئات.";return}
+const id=++match,cats=[...pick],go=$("play");go.disabled=true;$("err").textContent="أجهّز الأسئلة…";await ready;
+let d=null;
+if(ai)try{const r=await gen("اكتب أسئلة مسابقة بالعربية للفئات: "+JSON.stringify(cats)+". لكل فئة 4 أسئلة: الأول سهل، الثاني متوسط، الثالث صعب، الرابع احتياطي متوسط. استخدم حقائق مؤكدة وثابتة لها إجابة واحدة قصيرة، وتجنّب ما يتغير مع الزمن. نوّع المواضيع، ولا تكرر هذه الأسئلة: "+JSON.stringify(old.slice(-60))+"\n"+'أجب بـ JSON فقط: {"فئة":[["السؤال","الإجابة الصحيحة","إجابة خاطئة"]]} بأسماء الفئات نفسها.',{cache:false});
+if(cats.every(c=>Array.isArray(r[c])&&r[c].length>=4))d=r}catch(e){}
+if(id!=match)return;go.disabled=false;
+if(d){old=old.concat(cats.flatMap(c=>d[c].map(q=>q[0]))).slice(-60);try{localStorage.setItem("old",JSON.stringify(old))}catch(e){}}
+$("note").textContent=d?"أسئلة جديدة من الذكاء الاصطناعي":"تعذّر الذكاء الاصطناعي، هذه أسئلة مخزّنة.";
+let names=cats;
+if(!d){if(!cats.every(c=>BANK[c])){$("err").textContent="الذكاء الاصطناعي غير متاح الآن. اختاروا: معلومات عامة، جغرافيا، علوم، رياضة.";return}d=BANK}
+$("err").textContent="";
+team=[$("a"),$("b")].map((x,i)=>({n:x.value.trim()||x.placeholder,p:0,used:{}}));turn=0;left=12;data={};
+$("grid").replaceChildren(...names.map(c=>{data[c]=d[c].slice();const col=el("div","","cat");col.append(el("strong",c),...[200,400,600].map((v,i)=>{const b=btn(v,()=>ask(c,i,v,b));return b}));return col}));
+$("setup").hidden=true;$("board").hidden=false;draw()};
+function draw(){
+$("score").replaceChildren(...team.map((t,i)=>{const d=el("div",t.n,"team"+(left&&i==turn?" on":""));d.append(el("b",t.p));return d}));
+const [x,y]=team;$("turn").textContent=left?"اختيار "+team[turn].n:x.p==y.p?"تعادل!":"الفائز: "+(x.p>y.p?x.n:y.n);
+$("grid").hidden=false;$("q").hidden=true}
+function ask(c,i,v,cell){
+now={c,v,q:data[c][i],cell};dbl=1;$("grid").hidden=true;$("q").hidden=false;show();
+const u=team[turn].used;
+$("help").replaceChildren(...[["ضعف النقاط",()=>dbl=2],["غيّر السؤال",()=>{now.q=data[c][3];data[c][3]=data[c][i];show()}],["خياران",()=>{const o=[now.q[1],now.q[2]].sort(()=>Math.random()-.5);$("ans").textContent=o.join(lang!="ar"?" / ":" أم ")+(lang!="ar"?"?":"؟")}]].map(([n,f])=>{const b=btn(n,()=>{u[n]=1;b.disabled=true;f()});b.disabled=!!u[n];return b}));
+$("ctl").replaceChildren(btn("أظهر الإجابة",reveal))}
+function show(){$("task").textContent=now.q[0];$("ans").textContent=""}
+function reveal(){
+$("ans").textContent="الإجابة: "+now.q[1];$("help").replaceChildren();
+$("ctl").replaceChildren(...[0,1,-1].map(w=>btn(w<0?"لا أحد":"أصاب "+team[w].n,()=>{if(w>=0)team[w].p+=now.v*(w==turn?dbl:1);now.cell.disabled=true;left--;turn=1-turn;draw()})))}
+$("end").onclick=()=>{match++;$("board").hidden=true;$("setup").hidden=false};
+</script>
+<canvas id="bg" aria-hidden="true"></canvas>
+<style>#bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+#gear{float:inline-end;font-size:22px;padding:4px 14px}
+#panel{background:var(--card);border-radius:16px;padding:14px;margin-bottom:14px;clear:both}
+button{transition:transform .12s}button:active{transform:scale(.94)}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input{-webkit-user-select:text;user-select:text}
+main{overflow-x:clip}
+@keyframes page{from{transform:translateX(-60px) scale(.97);opacity:0}}
+#solo:not([hidden]),#game:not([hidden]),#setup:not([hidden]),#board:not([hidden]),#grid:not([hidden]),#q:not([hidden]),#panel:not([hidden]){animation:page .45s ease-out}
+#q:not([hidden]) .card{animation:pop .3s}
+body.still *{animation:none!important;transition:none!important}</style>
+<script>
+let lang="ar",snd=true,anim=!matchMedia("(prefers-reduced-motion:reduce)").matches,theme=0;
+try{const o=JSON.parse(localStorage.getItem("set"));if(o)({lang,snd,anim,theme}=o)}catch(e){}
+function gen(q,o){return ai.json(q+(lang!="ar"?"\nWrite all the values in "+LANG[lang]+". Keep the JSON keys exactly as given.":""),o)}
+const LANG={ar:"العربية",en:"English",fr:"Français",es:"Español",tr:"Türkçe",de:"Deutsch",it:"Italiano",pt:"Português",id:"Indonesia",ur:"اردو",fa:"فارسی",hi:"हिन्दी",ru:"Русский",zh:"中文",ja:"日本語",ko:"한국어"};
+const opt={vol:1,vib:true,dots:true,conf:true,size:0,color:0,time:0,help:true,music:true,mv:50,tune:0},cache={};
+try{Object.assign(opt,JSON.parse(localStorage.getItem("opt")));if(lang!="ar"&&lang!="en")cache[lang]=JSON.parse(localStorage.getItem("tr_"+lang))}catch(e){}
+const EN={}; `ماذا أفعل الآن؟|What should I do now?
+مع من أنت؟|Who are you with?
+وحدي|Alone
+مع صديق|With a friend
+مع مجموعة|With a group
+ملّيت؟ أخبرني ماذا تحب، ويقترح عليك الذكاء الاصطناعي ما تفعله.|Bored? Say what you like and AI suggests something to do.
+ما اهتماماتك؟|Your interests?
+مثلاً: كرة القدم، الرسم، البرمجة|e.g. football, drawing, coding
+كم عندك من الوقت؟|How much time?
+ما مزاجك؟|Your mood?
+5 دقائق|5 minutes
+15 دقيقة|15 minutes
+ساعة|1 hour
+هادئ|Calm
+نشيط|Active
+مبدع|Creative
+أتعلّم|Learning
+أعطني فكرة|Give me an idea
+فكرة أخرى|Another idea
+فكرتك ستظهر هنا.|Your idea appears here.
+ابدأ المؤقّت|Start timer
+أنجزتها|Done
+أنجزت|Completed
+من الأفكار.|ideas.
+انسخ الفكرة لصديق|Copy for a friend
+تم النسخ|Copied
+تعذّر النسخ، انسخ الفكرة يدويًا|Copy failed, please copy it manually
+اكتب اهتماماتك أولًا.|Enter your interests first.
+أفكّر لك…|Thinking…
+أحسنت! جاهز لفكرة أخرى؟|Well done! Another one?
+انتهى الوقت|Time is up
+طلبات كثيرة، انتظر قليلًا ثم حاول.|Too many requests, wait a bit.
+الذكاء الاصطناعي غير متاح هنا. افتح الموقع على claude.ai واسمح له بسؤال Claude.|AI is unavailable. Open on claude.ai and allow it.
+لم تصل الأفكار، حاول مرة أخرى.|No ideas arrived, try again.
+فريقان، أربع فئات، 12 سؤالًا. من يجمع نقاطًا أكثر يفوز.|Two teams, 4 categories, 12 questions. Most points wins.
+اسما الفريقين|Team names
+الفريق الأول|Team one
+الفريق الثاني|Team two
+اسمك|Your name
+اسم صديقك|Friend's name
+اختاروا 4 فئات|Pick 4 categories
+اختاروا 4 فئات.|Pick 4 categories.
+معلومات عامة|General
+جغرافيا|Geography
+علوم|Science
+رياضة|Sports
+تاريخ|History
+طعام|Food
+أفلام وكرتون|Films
+تقنية|Tech
+ابدأوا اللمّة|Start the game
+أجهّز الأسئلة…|Preparing questions…
+الذكاء الاصطناعي غير متاح الآن. اختاروا: معلومات عامة، جغرافيا، علوم، رياضة.|AI unavailable. Pick General, Geography, Science, Sports.
+ضعف النقاط|Double points
+غيّر السؤال|Swap question
+خياران|Two choices
+أظهر الإجابة|Show answer
+لا أحد|Nobody
+تعادل!|It's a tie!
+لعبة جديدة|New game
+أترجم الواجهة…|Translating…
+تعذّرت الترجمة، حاول لاحقًا.|Translation failed, try later.
+اللغة|Language
+عام|General settings
+المظهر|Appearance
+الوضع|Mode
+تلقائي|Auto
+فاتح|Light
+داكن|Dark
+اللون|Color
+حجم الخط|Text size
+عادي|Normal
+كبير|Large
+أكبر|Larger
+الصوت|Sound
+المؤثرات|Effects
+مستوى الصوت|Volume
+منخفض|Low
+متوسط|Medium
+عالٍ|High
+الاهتزاز|Vibration
+الحركة|Motion
+الانتقالات|Transitions
+أشكال الخلفية|Background shapes
+قصاصات الفوز|Victory confetti
+اللعبة|Game
+وقت السؤال|Question time
+بلا|Off
+وسائل المساعدة|Lifelines
+البيانات|Data
+اضغط مرة أخرى للتأكيد|Tap again to confirm
+امسح بياناتي|Erase my data
+أو اكتبوا أي مجال تريدونه:|Or type any topic:
+مثلاً: الأنمي، السيارات|e.g. anime, cars
+أضف المجال|Add topic
+ألغوا اختيار فئة أولًا.|Unselect a category first.
+أسئلة جديدة من الذكاء الاصطناعي|Fresh AI questions
+تعذّر الذكاء الاصطناعي، هذه أسئلة مخزّنة.|AI failed, these are stored questions.
+الإعدادات|Settings`.split("\n").forEach(l=>{const[a,b]=l.split("|");EN[a]=b});
+const PRE={"اختيار ":"Pick: ","الفائز: ":"Winner: ","الإجابة: ":"Answer: ","أصاب ":"Point: ","إيقاف ":"Stop "};
+function tr(x){if(lang=="ar")return x;const D=cache[lang]||EN,k=x.trim();if(D[k])return x.replace(k,D[k]);for(const a in PRE)if(x.startsWith(a))return (D[a.trim()]||PRE[a].trim())+" "+x.slice(a.length);return x}
+function fix(n){if(n.nodeType==3){if(!n.parentNode||/SCRIPT|STYLE/.test(n.parentNode.nodeName))return;if(n.nodeValue!==n._o)n._s=n.nodeValue;n._o=tr(n._s);if(n.nodeValue!==n._o)n.nodeValue=n._o}
+else if(n.nodeType==1){if(n.placeholder){if(n.placeholder!==n._po)n._ps=n.placeholder;n._po=tr(n._ps);if(n.placeholder!==n._po)n.placeholder=n._po}n.childNodes.forEach(fix)}}
+let ac;
+function tone(notes){if(!snd)return;try{ac=ac||new AudioContext();ac.resume();notes.forEach((f,i)=>{const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+i*.12;o.frequency.value=f;v.gain.setValueAtTime([.04,.12,.3][opt.vol],t);v.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+.2)})}catch(e){}}
+document.addEventListener("click",e=>{if(e.target.closest("button")){tone([520]);if(opt.vib&&navigator.vibrate)navigator.vibrate(15)}},true);
+Object.assign(EN,{"الموسيقى":"Music","تشغيل الموسيقى":"Play music","النغمة":"Tune","مرح":"Cheerful","حماس":"Energetic","درجة الصوت":"Volume"});
+function slider(){const r=document.createElement("input");r.type="range";r.min=0;r.max=100;r.value=opt.mv;r.style.width="60%";r.setAttribute("aria-label","درجة الصوت");r.oninput=()=>{opt.mv=+r.value;try{localStorage.setItem("opt",JSON.stringify(opt))}catch(e){}};return r}
+let beat=0,wait=0;
+document.addEventListener("click",()=>{try{ac=ac||new AudioContext();ac.resume()}catch(e){}},true);
+setInterval(()=>{if(!opt.music||!opt.mv||!ac||ac.state!="running"||document.hidden)return;
+if(opt.tune==1&&(wait^=1))return;
+const N=[[262,330,392,494,440,392,330,294,220,262,330,392,349,330,294,247],[220,262,330,262,196,247,294,247,175,220,262,220,196,247,294,330],[392,392,523,392,440,440,587,440,494,494,659,494,523,659,784,659]][opt.tune],i=beat++%16,t=ac.currentTime;
+(i%4?[N[i]]:[N[i],N[i]/2]).forEach(f=>{const o=ac.createOscillator(),v=ac.createGain();o.type="triangle";o.frequency.value=f;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(opt.mv*.0008,t+.08);v.gain.exponentialRampToValueAtTime(.0001,t+.9);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+1)})},480);
+const main=document.querySelector("main"),gear=document.createElement("button"),panel=document.createElement("div");
+gear.id="gear";gear.textContent="⚙";gear.setAttribute("aria-label","الإعدادات");panel.id="panel";panel.hidden=true;main.prepend(gear,panel);
+const E=(t,x,c)=>{const e=document.createElement(t);e.textContent=x||"";if(c)e.className=c;return e};
+const B=(x,f,c)=>{const b=E("button",x,c);b.onclick=f;return b};
+let page="main",msg="",sure=false;
+gear.onclick=()=>{page="main";msg="";sure=false;panel.hidden=false;apply()};
+function save(){try{localStorage.setItem("set",JSON.stringify({lang,snd,anim,theme}));localStorage.setItem("opt",JSON.stringify(opt))}catch(e){}apply()}
+async function setLang(l){
+if(l!="ar"&&l!="en"&&!cache[l]){msg="أترجم الواجهة…";apply();await ready;
+try{const keys=[...Object.keys(EN),...Object.keys(PRE).map(k=>k.trim())],vals=[...Object.values(EN),...Object.values(PRE)];
+const r=await ai.json("Translate these app UI strings into "+LANG[l]+". Same order and count. Reply with JSON only: {\"t\":[...]}\n"+JSON.stringify(vals));
+if(r.t.length!=vals.length)throw 0;cache[l]=Object.fromEntries(keys.map((k,i)=>[k,r.t[i]]));try{localStorage.setItem("tr_"+l,JSON.stringify(cache[l]))}catch(e){}}catch(e){msg="تعذّرت الترجمة، حاول لاحقًا.";apply();return}}
+lang=l;msg="";page="main";save()}
+function row(label,ctl){const r=E("div","","line");r.append(E("span",label),ctl);return r}
+function sw(label,on,f){const b=B("",()=>{f();save()},"sw");b.setAttribute("role","switch");b.setAttribute("aria-checked",on);b.setAttribute("aria-label",label);return row(label,b)}
+function seg(label,names,at,f){const d=E("div","","seg");names.forEach((n,i)=>{const b=B(n,()=>{f(i);save()});b.setAttribute("aria-pressed",i==at);d.append(b)});return row(label,d)}
+function group(title,...rows){const d=E("section","","group");d.append(E("h3",title),...rows);return d}
+function draw2(){
+const top=E("div","","top");top.append(B("رجوع",()=>{if(page=="lang"){page="main";msg="";apply()}else panel.hidden=true}),E("h2",page=="lang"?"اللغة":"الإعدادات"));
+if(page=="lang"){const list=E("section","","group");for(const l in LANG){const b=B(LANG[l],()=>setLang(l),"item");b.setAttribute("aria-pressed",l==lang);list.append(b)}panel.replaceChildren(top,E("p",msg),list);return}
+const color=E("div","","seg");["#ffcf33","#ff7a9c","#4fd8c4","#b7a6ff"].forEach((c,i)=>{const b=B(opt.color==i?"✓":"",()=>{opt.color=i;save()},"dot");b.style.background=c;b.setAttribute("aria-label",c);color.append(b)});
+panel.replaceChildren(top,
+group("عام",row("اللغة",B(LANG[lang]+" ‹",()=>{page="lang";apply()}))),
+group("المظهر",seg("الوضع",["تلقائي","فاتح","داكن"],theme,i=>theme=i),row("اللون",color),seg("حجم الخط",["عادي","كبير","أكبر"],opt.size,i=>opt.size=i)),
+group("الصوت",sw("المؤثرات",snd,()=>snd=!snd),seg("مستوى الصوت",["منخفض","متوسط","عالٍ"],opt.vol,i=>opt.vol=i),sw("الاهتزاز",opt.vib,()=>opt.vib=!opt.vib)),
+group("الموسيقى",sw("تشغيل الموسيقى",opt.music,()=>opt.music=!opt.music),seg("النغمة",["مرح","هادئ","حماس"],opt.tune,i=>opt.tune=i),row("درجة الصوت",slider())),
+group("الحركة",sw("الانتقالات",anim,()=>anim=!anim),sw("أشكال الخلفية",opt.dots,()=>opt.dots=!opt.dots),sw("قصاصات الفوز",opt.conf,()=>opt.conf=!opt.conf)),
+group("اللعبة",seg("وقت السؤال",["بلا","30","60"],opt.time,i=>opt.time=i),sw("وسائل المساعدة",opt.help,()=>opt.help=!opt.help)),
+group("البيانات",B(sure?"اضغط مرة أخرى للتأكيد":"امسح بياناتي",()=>{if(!sure){sure=true;apply();return}try{localStorage.clear()}catch(e){}location.reload()},"item")))}
+function apply(){
+const d=document.documentElement;d.lang=lang;d.dir=["ar","ur","fa"].includes(lang)?"rtl":"ltr";
+if(theme)d.dataset.theme=theme==1?"light":"dark";else delete d.dataset.theme;
+d.style.setProperty("--hot",["#ffcf33","#ff7a9c","#4fd8c4","#b7a6ff"][opt.color]);
+document.body.style.zoom=[1,1.12,1.25][opt.size];
+document.body.classList.toggle("still",!anim);document.body.classList.toggle("nohelp",!opt.help);
+if(!panel.hidden)draw2();
+fix(document.body);document.title=tr("ماذا أفعل الآن؟")}
+apply();
+const ask0=ask,rev0=reveal;let qt;
+ask=(...a)=>{ask0(...a);clearInterval(qt);$("tm")?.remove();if(!opt.time)return;let n=[0,30,60][opt.time];const e=E("b",n);e.id="tm";$("task").before(e);qt=setInterval(()=>{if($("q").hidden||$("board").hidden)return clearInterval(qt);e.textContent=--n||"انتهى الوقت";if(!n)clearInterval(qt)},1000)};
+reveal=()=>{clearInterval(qt);rev0()};
+new MutationObserver(ms=>ms.forEach(m=>{if(m.type=="childList")m.addedNodes.forEach(n=>{fix(n);if(n.nodeValue=="Time is up"||n.nodeValue=="انتهى الوقت")tone([880,660,880,660])});else fix(m.target)})).observe(document.body,{subtree:true,childList:true,characterData:true,attributeFilter:["placeholder"]});
+const cv=$("bg"),cx=cv.getContext("2d"),COL=["#ffcf33","#ff5c8a","#2ec4b6","#7b6cff"];
+let W0,H0,conf=[];
+const size=()=>{W0=cv.width=innerWidth;H0=cv.height=innerHeight};size();addEventListener("resize",size);
+const dots=Array.from({length:22},(_,i)=>({x:Math.random(),y:Math.random(),r:8+Math.random()*26,v:.0003+Math.random()*.0007,c:COL[i%4],k:i%3}));
+function draw1(d,x,y,r,a){cx.save();cx.translate(x,y);cx.rotate(a);cx.fillStyle=d.c;cx.beginPath();if(d.k==0)cx.arc(0,0,r/2,0,7);else if(d.k==1)cx.rect(-r/2,-r/2,r,r);else{cx.moveTo(0,-r/1.6);cx.lineTo(r/1.6,r/2);cx.lineTo(-r/1.6,r/2)}cx.fill();cx.restore()}
+(function loop(t){cx.clearRect(0,0,W0,H0);cx.globalAlpha=.22;(opt.dots?dots:[]).forEach((d,i)=>{if(anim)d.y=(d.y-d.v+1)%1;draw1(d,d.x*W0,d.y*(H0+60)-30,d.r,anim?t/2000+i:i)});cx.globalAlpha=1;
+conf=conf.filter(c=>c.y<H0+20);conf.forEach(c=>{c.x+=c.dx;c.y+=c.dy;c.dy+=.12;draw1(c,c.x,c.y,9,c.y/20)});requestAnimationFrame(loop)})(0);
+const d0=draw;let last=0;
+draw=()=>{d0();const sum=team[0].p+team[1].p;if(!left){tone([523,659,784,1047]);if(anim&&opt.conf)conf=Array.from({length:140},(_,i)=>({x:Math.random()*W0,y:-Math.random()*H0/2,dx:Math.random()*4-2,dy:2,c:COL[i%4],k:i%3}))}else if(sum>last)tone([660,990]);else if(left<12)tone([220,160]);last=sum};
+</script>
+<style>
+#logo{display:block;width:96px;height:96px;margin:0 auto}
+h1{text-align:center;font-size:clamp(36px,11vw,56px)}
+#who,fieldset:has(>#who){display:none}
+main.home #solo,main.home #game,main.home #back,main:not(.home) #home{display:none!important}
+main:not(.home) #logo{width:56px;height:56px}
+main:not(.home) h1{font-size:28px}
+#back{float:inline-start;padding:4px 16px}
+#home button{display:block;width:100%;margin:14px 0;padding:22px;border-radius:22px;background:var(--card);font:400 30px Lalezar,Tajawal,sans-serif}
+.next{width:100%;margin-top:10px;background:var(--hot);color:#17225c}
+.step:not([hidden]),#home{animation:page .45s ease-out}
+</style>
+<script>
+(()=>{
+Object.assign(EN,{"العب وحدك":"Play alone","تحدَّ صديقك":"Challenge a friend","لمّة الربع":"Group game","رجوع":"Back","التالي":"Next"});
+const mk=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text||"";if(cls)e.className=cls;return e};
+const h=main.querySelector("h1");
+h.insertAdjacentHTML("beforebegin",'<svg id="logo" viewBox="0 0 100 100" aria-hidden="true"><rect x="12" y="12" width="76" height="76" rx="22" fill="#ffcf33" transform="rotate(-8 50 50)"/><path d="M37 39c1-18 28-18 27-1 0 10-13 10-13 22" fill="none" stroke="#17225c" stroke-width="10" stroke-linecap="round"/><circle cx="51" cy="75" r="6.500" fill="#17225c"/><circle cx="83" cy="17" r="9" fill="#ff5c8a"/></svg>');
+const home=mk("div"),back=mk("button","رجوع");home.id="home";back.id="back";
+gear.after(back);h.after(home);main.classList.add("home");
+const chip=i=>$("who").children[i].click();
+["العب وحدك","تحدَّ صديقك","لمّة الربع"].forEach((n,i)=>{const b=mk("button",n);b.onclick=()=>{chip(i);main.classList.remove("home");i?setup(0):solo(0)};home.append(b)});
+function split(box,groups){const all=[...box.children];const steps=groups.map(g=>{const d=mk("div","","step");d.append(...g.map(i=>all[i]));box.append(d);return d});let at=0;const show=k=>{at=k;steps.forEach((d,i)=>d.hidden=i!=k);scrollTo(0,0)};show.at=()=>at;show.steps=steps;return show}
+const solo=split($("solo"),[[0,1],[2,3],[4,5,6,7]]),setup=split($("setup"),[[0,1],[2,3,4]]);
+const next=(d,text,f)=>{const b=mk("button",text,"next");b.onclick=f;d.append(b)};
+next(solo.steps[0],"التالي",()=>$("likes").value.trim()?solo(1):$("likes").focus());
+next(solo.steps[1],"أعطني فكرة",()=>{solo(2);$("go").click()});
+const warn=mk("p");warn.setAttribute("role","alert");setup.steps[0].append(warn);
+Object.assign(EN,{"اكتبوا الاسمين أولًا.":"Enter both names first.","اختاروا اسمين مختلفين.":"Use two different names."});
+[$("a"),$("b")].forEach(x=>x.oninput=()=>{x.style.borderColor="";warn.textContent=""});
+next(setup.steps[0],"التالي",()=>{const f=[$("a"),$("b")],v=f.map(x=>x.value.trim());
+f.forEach((x,i)=>x.style.borderColor=v[i]?"":"#ff5c8a");
+if(!v[0]||!v[1]){warn.textContent="اكتبوا الاسمين أولًا.";f[v[0]?1:0].focus();return}
+if(v[0]==v[1]){warn.textContent="اختاروا اسمين مختلفين.";return}
+warn.textContent="";setup(1)});
+back.onclick=()=>{
+if(g&&!$("board").hidden){$("end").click();setup(1);return}
+const f=g?setup:solo;
+if(f.at())f(f.at()-1);else{chip(0);main.classList.add("home")}};
+})();
+</script>
+<style>
+#panel{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 40px;margin:0;border-radius:0}
+#panel h2{font-size:32px;margin:0}.top{display:flex;gap:12px;align-items:center}
+.group{background:var(--card);border-radius:18px;padding:6px 14px;margin:14px 0}.group h3{margin:8px 0;color:var(--hot);filter:brightness(.8)}
+.line{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid #8884}
+.seg{display:flex;gap:6px}.seg button{padding:4px 12px;font-size:15px}
+.sw{width:56px;height:32px;padding:0;position:relative;flex:none}.sw::after{content:"";position:absolute;top:4px;inset-inline-start:4px;width:20px;height:20px;border-radius:50%;background:var(--ink)}
+.sw[aria-checked="true"]{background:var(--hot)}.sw[aria-checked="true"]::after{inset-inline-start:28px;background:#17225c}
+.dot{width:34px;height:34px;padding:0;color:#17225c}
+#panel .item{display:block;width:100%;text-align:start;margin:8px 0;border-radius:12px}
+body.nohelp #help{display:none}#tm{display:block;text-align:center;color:var(--hot)}
+</style>
+<script>
+(()=>{
+Object.assign(EN,{"تابعوا اللعبة":"Resume game","كيف نلعب؟":"How to play","وحدك: اكتب اهتماماتك فتأتيك أفكار. في الجماعي: فريقان يختاران 4 فئات، ويتناوبان على الأسئلة، ويمكن منح النقاط لأي فريق يجيب.":"Alone: enter interests to get ideas. Group: two teams pick 4 categories, take turns, and points go to whichever team answers."});
+const home=$("home"),get=()=>{try{return JSON.parse(localStorage.getItem("game"))}catch(e){return null}};
+const res=btn("تابعوا اللعبة",()=>{const o=get();if(!o)return;
+$("who").children[2].click();main.classList.remove("home");
+({team,turn,left,data}=o);
+let n=0;$("grid").replaceChildren(...Object.keys(data).map(c=>{const col=el("div","","cat");col.append(el("strong",c),...[200,400,600].map((v,i)=>{const b=btn(v,()=>ask(c,i,v,b));b.disabled=o.done[n++];return b}));return col}));
+$("note").textContent="";$("setup").hidden=true;$("board").hidden=false;draw()});
+const tip=el("p","وحدك: اكتب اهتماماتك فتأتيك أفكار. في الجماعي: فريقان يختاران 4 فئات، ويتناوبان على الأسئلة، ويمكن منح النقاط لأي فريق يجيب.");tip.hidden=true;
+home.append(res,btn("كيف نلعب؟",()=>tip.hidden=!tip.hidden),tip);
+res.hidden=!get();
+const d1=draw;
+draw=()=>{d1();try{if(left)localStorage.setItem("game",JSON.stringify({team,turn,left,data,done:[...$("grid").querySelectorAll("button")].map(b=>b.disabled)}));else localStorage.removeItem("game")}catch(e){}res.hidden=!left};
+})();
+</script>
+</body>
+</html>
